@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:th_movie_ticket_app/features/auth/auth_colors.dart';
 import 'package:th_movie_ticket_app/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_event.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_state.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -21,14 +25,38 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   void _reset() {
     if (!_formKey.currentState!.validate()) return;
-    context.pushReplacement('/auth-success', extra: true);
+    context.read<AuthBloc>().add(
+      AuthPasswordResetSubmitted(
+        email: _emailCtrl.text.trim(),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AuthColors.bg,
-      body: SafeArea(
+      body: BlocConsumer<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthPasswordResetSuccess) {
+            context.pushReplacement('/auth-success', extra: true);
+          } else if (state is AuthError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.all(16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isLoading = state is AuthLoading;
+          return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: Form(
@@ -81,21 +109,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 // Reset password button
                 AuthPrimaryButton(
                     label: 'RESET PASSWORD',
-                    onTap: _reset),
+                    onTap: isLoading ? null : _reset,
+                    isLoading: isLoading),
                 const SizedBox(height: 14),
 
                 // Back to login (lavender)
                 AuthSecondaryButton(
                   label: 'BACK TO LOGIN',
-                  onTap: () => context.go('/login'),
+                  onTap: isLoading ? null : () => context.go('/login'),
                 ),
                 const SizedBox(height: 32),
               ],
             ),
           ),
         ),
-      ),
-    );
+      );
+    },
+  ),
+);
   }
 
   Widget _buildIllustration() {

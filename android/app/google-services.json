@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "878996579306",
+    "project_id": "movie-app-24586",
+    "storage_bucket": "movie-app-24586.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:878996579306:android:9db2c6b372b609d6708893",
+        "android_client_info": {
+          "package_name": "com.example.th_movie_ticket_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "878996579306-mph7p5h1cfbfjftv2t55n438vva12d0l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.th_movie_ticket_app",
+            "certificate_hash": "d7a547cffe77594e1ca44aef1e2a66d7cbb72b83"
+          }
+        },
+        {
+          "client_id": "878996579306-map2uumsksq22tkhh5c8kg663a3v7als.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzYg5k96NaTAfhLV7UuDUZDO0fsbxFqg0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "878996579306-map2uumsksq22tkhh5c8kg663a3v7als.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "878996579306-31osnnukvaktiotb84ur8s3gn8l756s4.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.thMovieTicketApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

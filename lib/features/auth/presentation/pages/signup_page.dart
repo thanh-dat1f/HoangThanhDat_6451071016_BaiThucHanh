@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:th_movie_ticket_app/features/auth/auth_colors.dart';
 import 'package:th_movie_ticket_app/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_event.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_state.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -16,7 +20,6 @@ class _SignupPageState extends State<SignupPage> {
   final _passCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
   bool _remember = false;
-  bool _loading = false;
 
   @override
   void dispose() {
@@ -27,21 +30,46 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-  Future<void> _signUp() async {
+  void _signUp() {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 1400));
-    if (mounted) {
-      setState(() => _loading = false);
-      context.pushReplacement('/auth-success');
-    }
+    context.read<AuthBloc>().add(
+      AuthSignUpSubmitted(
+        name: _nameCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+        password: _passCtrl.text,
+      ),
+    );
+  }
+
+  void _signUpWithGoogle() {
+    context.read<AuthBloc>().add(AuthGoogleSignInSubmitted());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AuthColors.bg,
-      body: SafeArea(
+      body: BlocConsumer<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthAuthenticated) {
+            context.pushReplacement('/auth-success');
+          } else if (state is AuthError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.all(16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isLoading = state is AuthLoading;
+          return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: Form(
@@ -177,14 +205,14 @@ class _SignupPageState extends State<SignupPage> {
                 // Sign up button
                 AuthPrimaryButton(
                     label: 'SIGN UP',
-                    onTap: _signUp,
-                    isLoading: _loading),
+                    onTap: isLoading ? null : _signUp,
+                    isLoading: isLoading),
                 const SizedBox(height: 14),
 
                 // Google button
                 AuthGoogleButton(
                   label: 'SIGN UP WITH GOOGLE',
-                  onTap: () {},
+                  onTap: isLoading ? null : _signUpWithGoogle,
                 ),
                 const SizedBox(height: 28),
 
@@ -218,7 +246,9 @@ class _SignupPageState extends State<SignupPage> {
             ),
           ),
         ),
-      ),
-    );
+      );
+    },
+  ),
+);
   }
 }

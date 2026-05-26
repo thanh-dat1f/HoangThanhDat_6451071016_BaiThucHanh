@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:th_movie_ticket_app/features/auth/auth_colors.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_state.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -13,6 +16,8 @@ class _SplashPageState extends State<SplashPage>
   late final AnimationController _ctrl;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
+  bool _animationDone = false;
+  bool _navigationTriggered = false;
 
   @override
   void initState() {
@@ -23,8 +28,27 @@ class _SplashPageState extends State<SplashPage>
     _scale = Tween<double>(begin: 0.7, end: 1.0)
         .animate(CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut));
     _ctrl.forward();
-    Future.delayed(const Duration(seconds: 3),
-        () => mounted ? context.go('/onboarding') : null);
+
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() => _animationDone = true);
+        _checkAndNavigate();
+      }
+    });
+  }
+
+  void _checkAndNavigate() {
+    if (_navigationTriggered) return;
+    final state = context.read<AuthBloc>().state;
+    if (_animationDone) {
+      if (state is AuthAuthenticated) {
+        _navigationTriggered = true;
+        context.go('/');
+      } else if (state is AuthUnauthenticated || state is AuthError) {
+        _navigationTriggered = true;
+        context.go('/onboarding');
+      }
+    }
   }
 
   @override
@@ -35,7 +59,11 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        _checkAndNavigate();
+      },
+      child: Scaffold(
       backgroundColor: AuthColors.splashBg,
       body: Stack(
         children: [
@@ -151,6 +179,7 @@ class _SplashPageState extends State<SplashPage>
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }
