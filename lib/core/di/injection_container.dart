@@ -5,12 +5,24 @@ import 'package:th_movie_ticket_app/features/auth/data/repositories/auth_reposit
 import 'package:th_movie_ticket_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:th_movie_ticket_app/features/auth/presentation/bloc/auth_bloc.dart';
 
+// Profile Imports
+import 'package:th_movie_ticket_app/features/profile/data/datasources/profile_db_helper.dart';
+import 'package:th_movie_ticket_app/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:th_movie_ticket_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:th_movie_ticket_app/features/profile/presentation/bloc/profile_bloc.dart';
+
 final sl = GetIt.instance;
 
 void setupDI() {
   // External
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<GoogleSignIn>(() => GoogleSignIn.instance);
+
+  // Profile Database & Repository
+  sl.registerLazySingleton<ProfileDatabaseHelper>(() => ProfileDatabaseHelper.instance);
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(dbHelper: sl<ProfileDatabaseHelper>()),
+  );
 
   // Repositories
   sl.registerLazySingleton<AuthRepository>(
@@ -22,4 +34,6 @@ void setupDI() {
 
   // Blocs
   sl.registerFactory<AuthBloc>(() => AuthBloc(authRepository: sl<AuthRepository>()));
+  sl.registerFactory<ProfileBloc>(() => ProfileBloc(repository: sl<ProfileRepository>()));
 }
+
